@@ -1,0 +1,160 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- =============================================================== -->
+    <!--   SENSOR DEFINITIONS                                            -->
+    <!--   - IMU at CG                                                   -->
+    <!--   - 3 × Ultrasonic (front)                                     -->
+    <!--   - 1 × RGB Camera (front-centre)                              -->
+    <!-- =============================================================== -->
+    <xacro:macro name="robot_sensors">
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <!--  Shared offset constant: 2 cm = 0.02 m                     -->
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <xacro:property name="us_side_offset" value="0.02"/>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <!--  IMU – fixed at body CG                                     -->
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <link name="imu_link">
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <mass value="0.05"/>
+                <inertia ixx="1e-5" ixy="0" ixz="0"
+                         iyy="1e-5" iyz="0"
+                         izz="1e-5"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.02 0.02 0.01"/>
+                </geometry>
+                <material name="orange"/>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.02 0.02 0.01"/>
+                </geometry>
+            </collision>
+        </link>
+
+        <joint name="imu_joint" type="fixed">
+            <parent link="base_link"/>
+            <child  link="imu_link"/>
+            <!-- CG = geometric centre of the chassis box -->
+            <origin xyz="0 0 ${height/2}" rpy="0 0 0"/>
+        </joint>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <!--  Ultrasonic sensor macro (reused 3×)                        -->
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <xacro:macro name="ultrasonic_sensor" params="prefix x y z yaw">
+
+            <link name="ultrasonic_${prefix}_link">
+                <inertial>
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <mass value="0.01"/>
+                    <inertia ixx="1e-6" ixy="0" ixz="0"
+                             iyy="1e-6" iyz="0"
+                             izz="1e-6"/>
+                </inertial>
+                <visual>
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <geometry>
+                        <!-- HC-SR04 footprint -->
+                        <box size="0.01 0.045 0.02"/>
+                    </geometry>
+                    <material name="blue"/>
+                </visual>
+                <collision>
+                    <origin xyz="0 0 0" rpy="0 0 0"/>
+                    <geometry>
+                        <box size="0.01 0.045 0.02"/>
+                    </geometry>
+                </collision>
+            </link>
+
+            <joint name="ultrasonic_${prefix}_joint" type="fixed">
+                <parent link="base_link"/>
+                <child  link="ultrasonic_${prefix}_link"/>
+                <origin xyz="${x} ${y} ${z}" rpy="0 0 ${yaw}"/>
+            </joint>
+
+        </xacro:macro>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <!--  3 × Ultrasonic placements                                  -->
+        <!--                                                             -->
+        <!--  front_center : y = 0            yaw =  0                  -->
+        <!--  front_left   : y = +(width/4 + 0.02)   yaw = +30 °       -->
+        <!--  front_right  : y = -(width/4 + 0.02)   yaw = -30 °       -->
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <xacro:ultrasonic_sensor prefix="front_center"
+                                  x="${ length/2+0.01 }"
+                                  y="0"
+                                  z="${ height/2 }"
+                                  yaw="0"/>
+
+        <xacro:ultrasonic_sensor prefix="front_left"
+                                  x="${ length/2+0.01 }"
+                                  y="${  width/4 + us_side_offset }"
+                                  z="${ height/2 }"
+                                  yaw="${ pi/6 }"/>
+
+        <xacro:ultrasonic_sensor prefix="front_right"
+                                  x="${ length/2+0.01 }"
+                                  y="${-(width/4 + us_side_offset) }"
+                                  z="${ height/2 }"
+                                  yaw="${-pi/6 }"/>
+
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <!--  RGB Camera – front-centre, above the ultrasonic           -->
+        <!-- ─────────────────────────────────────────────────────────── -->
+        <link name="camera_link">
+            <inertial>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <mass value="0.05"/>
+                <inertia ixx="1e-5" ixy="0" ixz="0"
+                         iyy="1e-5" iyz="0"
+                         izz="1e-5"/>
+            </inertial>
+            <visual>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <!-- small block representing the camera body -->
+                    <box size="0.02 0.05 0.03"/>
+                </geometry>
+                <material name="orange"/>
+            </visual>
+            <collision>
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+                <geometry>
+                    <box size="0.02 0.05 0.03"/>
+                </geometry>
+            </collision>
+        </link>
+
+        <!-- optical frame (ROS convention: z forward, x right, y down) -->
+        <link name="camera_optical_link"/>
+
+        <joint name="camera_joint" type="fixed">
+            <parent link="base_link"/>
+            <child  link="camera_link"/>
+            <!--  Flush with front face, centred laterally,            -->
+            <!--  placed at 75 % of chassis height so it clears the    -->
+            <!--  ultrasonic sensor sitting at height/2                 -->
+            <origin xyz="${length/2} 0 ${height}" rpy="0 0 0"/>
+        </joint>
+
+        <joint name="camera_optical_joint" type="fixed">
+            <parent link="camera_link"/>
+            <child  link="camera_optical_link"/>
+            <!-- rotate from URDF axes to ROS camera optical axes -->
+            <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+        </joint>
+
+    </xacro:macro>
+
+</robot>

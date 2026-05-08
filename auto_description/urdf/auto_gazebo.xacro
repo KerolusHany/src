@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <gazebo reference="base_link"><material>Gazebo/Black</material></gazebo>
+    <gazebo reference="caster_wheel_link">
+        <material>Gazebo/Red</material>
+        <mu1 value="0.01"/><mu2 value="0.01"/>
+    </gazebo>
+    <gazebo reference="continuous_link"><material>Gazebo/Blue</material></gazebo>
+    <gazebo reference="continuous2_link"><material>Gazebo/Blue</material></gazebo>
+    <gazebo reference="imu_link"><material>Gazebo/Orange</material></gazebo>
+    <gazebo reference="camera_link"><material>Gazebo/DarkGrey</material></gazebo>
+
+    <!-- ── Diff Drive ──────────────────────────────────────────────── -->
+    <gazebo>
+        <plugin filename="gz-sim-diff-drive-system"
+                name="gz::sim::systems::DiffDrive">
+            <left_joint>left_wheel_joint</left_joint>
+            <right_joint>right_wheel_joint</right_joint>
+            <wheel_separation>0.14</wheel_separation>
+            <wheel_radius>0.0325</wheel_radius>
+            <max_linear_acceleration>1.0</max_linear_acceleration>
+            <max_angular_acceleration>2.0</max_angular_acceleration>
+            <topic>cmd_vel</topic>
+            <odom_topic>odom</odom_topic>
+            <tf_topic>tf</tf_topic>
+            <frame_id>odom</frame_id>
+            <child_frame_id>base_footprint</child_frame_id>
+            <odom_publish_frequency>50</odom_publish_frequency>
+        </plugin>
+    </gazebo>
+
+    <!-- ── IMU ────────────────────────────────────────────────────── -->
+    <gazebo reference="imu_link">
+        <sensor name="imu_sensor" type="imu">
+            <always_on>true</always_on>
+            <update_rate>100</update_rate>
+            <topic>imu/data</topic>
+            <gz_frame_id>imu_link</gz_frame_id>
+            <imu>
+                <angular_velocity>
+                    <x><noise type="gaussian"><mean>0</mean><stddev>0.009</stddev></noise></x>
+                    <y><noise type="gaussian"><mean>0</mean><stddev>0.009</stddev></noise></y>
+                    <z><noise type="gaussian"><mean>0</mean><stddev>0.009</stddev></noise></z>
+                </angular_velocity>
+                <linear_acceleration>
+                    <x><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></x>
+                    <y><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></y>
+                    <z><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></z>
+                </linear_acceleration>
+            </imu>
+        </sensor>
+    </gazebo>
+
+    <!-- ── Ultrasonic CENTER ──────────────────────────────────────── -->
+    <gazebo reference="ultrasonic_front_center_link">
+        <sensor name="ultrasonic_front_center" type="gpu_ray">
+            <always_on>true</always_on>
+            <update_rate>20</update_rate>
+            <visualize>true</visualize>
+            <topic>ultrasonic/front_center/scan</topic>      <!-- LaserScan -->
+            <gz_frame_id>ultrasonic_front_center_link</gz_frame_id>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>5</samples>
+                        <min_angle>-0.1745</min_angle>
+                        <max_angle> 0.1745</max_angle>
+                    </horizontal>
+                    <vertical>
+                        <samples>5</samples>
+                        <min_angle>-0.1745</min_angle>
+                        <max_angle> 0.1745</max_angle>
+                    </vertical>
+                </scan>
+                <range><min>0.02</min><max>4.0</max><resolution>0.01</resolution></range>
+            </ray>
+        </sensor>
+    </gazebo>
+
+    <!-- ── Ultrasonic LEFT ────────────────────────────────────────── -->
+    <gazebo reference="ultrasonic_front_left_link">
+        <sensor name="ultrasonic_front_left" type="gpu_ray">
+            <always_on>true</always_on>
+            <update_rate>20</update_rate>
+            <visualize>true</visualize>
+            <topic>ultrasonic/front_left/scan</topic>        <!-- LaserScan -->
+            <gz_frame_id>ultrasonic_front_left_link</gz_frame_id>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>5</samples>
+                        <min_angle>-0.1745</min_angle>
+                        <max_angle> 0.1745</max_angle>
+                    </horizontal>
+                    <vertical>
+                        <samples>5</samples>
+                        <min_angle>-0.1745</min_angle>
+                        <max_angle> 0.1745</max_angle>
+                    </vertical>
+                </scan>
+                <range><min>0.02</min><max>4.0</max><resolution>0.01</resolution></range>
+            </ray>
+        </sensor>
+    </gazebo>
+
+    <!-- ── Ultrasonic RIGHT ───────────────────────────────────────── -->
+    <gazebo reference="ultrasonic_front_right_link">
+        <sensor name="ultrasonic_front_right" type="gpu_ray">
+            <always_on>true</always_on>
+            <update_rate>20</update_rate>
+            <visualize>true</visualize>
+            <topic>ultrasonic/front_right/scan</topic>       <!-- LaserScan -->
+            <gz_frame_id>ultrasonic_front_right_link</gz_frame_id>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>5</samples>
+                        <min_angle>-0.1745</min_angle>
+                        <max_angle> 0.1745</max_angle>
+                    </horizontal>
+                    <vertical>
+                        <samples>5</samples>
+                        <min_angle>-0.1745</min_angle>
+                        <max_angle> 0.1745</max_angle>
+                    </vertical>
+                </scan>
+                <range><min>0.02</min><max>4.0</max><resolution>0.01</resolution></range>
+            </ray>
+        </sensor>
+    </gazebo>
+
+    <!-- ── Camera ────────────────────────────────────────────────── -->
+    <gazebo reference="camera_link">
+        <sensor name="front_camera" type="camera">
+            <always_on>true</always_on>
+            <update_rate>30</update_rate>
+            <visualize>true</visualize>
+            <topic>front_camera/camera/image_raw</topic>
+            <gz_frame_id>camera_optical_link</gz_frame_id>
+            <camera>
+                <horizontal_fov>1.047</horizontal_fov>
+                <image>
+                    <width>640</width><height>480</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip><near>0.05</near><far>20.0</far></clip>
+            </camera>
+        </sensor>
+    </gazebo>
+
+</robot>

@@ -1,0 +1,92 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: map
+    Background Color: 30; 30; 30
+
+  Displays:
+
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1.0
+      Color: 80; 80; 80
+      Plane Cell Count: 20
+
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Topic: /robot_description
+      Alpha: 1.0
+
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+      Show Axes: true
+      Show Names: false
+
+    - Class: rviz_default_plugins/LaserScan
+      Name: LiDAR Scan
+      Enabled: true
+      Topic:
+        Value: /scan
+      Color: 255; 50; 50
+      Size (m): 0.05
+      Decay Time: 0.1
+
+    - Class: rviz_default_plugins/Map
+      Name: SLAM Map
+      Enabled: true
+      Topic:
+        Value: /map
+      Color Scheme: map
+      Alpha: 0.8
+
+    - Class: rviz_default_plugins/Odometry
+      Name: Odometry
+      Enabled: true
+      Topic:
+        Value: /odom
+      Keep: 200
+      Color: 255; 255; 0
+
+    - Class: rviz_default_plugins/Path
+      Name: Global Path
+      Enabled: true
+      Topic:
+        Value: /plan
+      Color: 0; 255; 0
+      Line Width: 0.04
+
+    - Class: rviz_default_plugins/Path
+      Name: Local Path
+      Enabled: true
+      Topic:
+        Value: /local_plan
+      Color: 0; 200; 255
+      Line Width: 0.03
+
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: Pose Estimate
+      Enabled: true
+      Topic:
+        Value: /pose
+      Color: 255; 165; 0
+
+    - Class: rviz_default_plugins/Marker
+      Name: Waypoints
+      Enabled: true
+      Topic:
+        Value: /waypoints
+
+Window Geometry:
+  Height: 1000
+  Width: 1400
+  Displays:
+    collapsed: false

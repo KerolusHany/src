@@ -1,0 +1,43 @@
+# Differential Drive Controller configuration
+# These values must match your robot's physical dimensions:
+#   wheel_separation = width        = 0.14  m
+#   wheel_radius     = wheel_radius = 0.0325 m
+
+robot_controller:
+  ros__parameters:
+
+    # ── Drive geometry ───────────────────────────────────────────────
+    wheel_separation:   0.14      # metres  (matches 'width' in auto_robot.xacro)
+    wheel_radius:       0.0325    # metres  (matches 'wheel_radius' in auto_robot.xacro)
+
+    # ── Velocity limits ──────────────────────────────────────────────
+    max_linear_velocity:   0.5    # m/s
+    min_linear_velocity:  -0.5    # m/s
+    max_angular_velocity:  1.5    # rad/s
+    min_angular_velocity: -1.5    # rad/s
+
+    # ── Acceleration limits ──────────────────────────────────────────
+    max_linear_acceleration:   0.8   # m/s²
+    max_angular_acceleration:  1.2   # rad/s²
+
+    # ── PID gains (lateral / heading control) ────────────────────────
+    pid:
+      kp: 0.003
+      ki: 0.0001
+      kd: 0.001
+      windup_limit: 50.0    # integral anti-windup
+
+    # ── Topics ───────────────────────────────────────────────────────
+    cmd_vel_topic:   /cmd_vel
+    odom_topic:      /odom
+
+    
+    mode: 'manual' 
+    
+    # ── Task parameters ──────────────────────────────────────────────
+    task:
+      linear_speed:          0.15   # m/s  – cruise speed
+      obstacle_dist_thresh:  0.60   # m    – start avoidance
+      lane_width:            0.40   # m    – single lane width
+      finish_x:              9.80   # m    – stop near finish line
+      switch_angular_speed:  0.40   # rad/s – used during lane change

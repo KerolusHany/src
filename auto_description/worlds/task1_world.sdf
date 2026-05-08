@@ -1,0 +1,168 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="task1_lane_following">
+
+    <!-- ── Plugins ─────────────────────────────────────────────────── -->
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system"
+            name="gz::sim::systems::Imu"/>
+
+    <!-- ── Scene ───────────────────────────────────────────────────── -->
+    <scene>
+      <ambient>0.8 0.8 0.8 1</ambient>
+      <background>0.9 0.9 0.9 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1.0 1.0 1.0 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>0 0 -1</direction>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <!-- ── Ground – grey asphalt ───────────────────────────────────── -->
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="col">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>20 5</size></plane>
+          </geometry>
+        </collision>
+        <visual name="vis">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>20 5</size></plane>
+          </geometry>
+          <material>
+            <ambient>0.25 0.25 0.25 1</ambient>
+            <diffuse>0.25 0.25 0.25 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         LANE  –  single 40 cm wide lane, 10 m long
+         The lane is drawn with:
+           • 2 white boundary lines  (width=0.05 m)
+           • 1 yellow centre line    (dashed via 10 segments)
+         All lines are flat boxes sitting 1 mm above the ground (z=0.001)
+    ════════════════════════════════════════════════════════════════════ -->
+
+    <!--  Lane width = 0.40 m  →  left edge y=+0.20, right edge y=-0.20  -->
+    <!--  Lane runs along +X from x=0 to x=10                            -->
+
+    <!-- Left white boundary line -->
+    <model name="lane_left_line">
+      <static>true</static>
+      <pose>5 0.20 0.001 0 0 0</pose>
+      <link name="link">
+        <visual name="vis">
+          <geometry><box><size>11.0 0.05 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Right white boundary line -->
+    <model name="lane_right_line">
+      <static>true</static>
+      <pose>5 -0.20 0.001 0 0 0</pose>
+      <link name="link">
+        <visual name="vis">
+          <geometry><box><size>11.0 0.05 0.002</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Yellow centre dashes (10 × 0.8 m dash, 0.2 m gap = 1.0 m pitch) -->
+    <model name="dash_0"><static>true</static><pose>0.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_1"><static>true</static><pose>1.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_2"><static>true</static><pose>2.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_3"><static>true</static><pose>3.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_4"><static>true</static><pose>4.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_5"><static>true</static><pose>5.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_6"><static>true</static><pose>6.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_7"><static>true</static><pose>7.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_8"><static>true</static><pose>8.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_9"><static>true</static><pose>9.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <model name="dash_10"><static>true</static><pose>10.4  0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v"><geometry><box><size>0.8 0.04 0.002</size></box></geometry>
+      <material><ambient>1 0.85 0 1</ambient><diffuse>1 0.85 0 1</diffuse></material>
+      </visual></link></model>
+
+    <!-- Start / Finish markers -->
+    <model name="start_marker">
+      <static>true</static><pose>0 0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v">
+        <geometry><box><size>0.05 0.45 0.002</size></box></geometry>
+        <material><ambient>0 1 0 1</ambient><diffuse>0 1 0 1</diffuse></material>
+      </visual></link>
+    </model>
+
+    <model name="finish_marker">
+      <static>true</static><pose>10 0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v">
+        <geometry><box><size>0.05 0.45 0.002</size></box></geometry>
+        <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+      </visual></link>
+    </model>
+
+  </world>
+</sdf>

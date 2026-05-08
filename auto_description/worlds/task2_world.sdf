@@ -1,0 +1,155 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="task2_obstacle_avoidance">
+
+    <!-- ── Plugins ─────────────────────────────────────────────────── -->
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system"
+            name="gz::sim::systems::Imu"/>
+
+    <!-- ── Scene ───────────────────────────────────────────────────── -->
+    <scene>
+      <ambient>0.8 0.8 0.8 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <direction>0 0 -1</direction>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <!-- ── Ground (dark asphalt) ────────────────────────────────────── -->
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="col">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>25 5</size></plane>
+          </geometry>
+        </collision>
+        <visual name="vis">
+          <geometry>
+            <plane><normal>0 0 1</normal><size>25 5</size></plane>
+          </geometry>
+          <material>
+            <ambient>0.22 0.22 0.22 1</ambient>
+            <diffuse>0.22 0.22 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ════════════════════════════════════════════════════════════════
+    ROAD LAYOUT  (road runs along +X, robot starts at x=0)
+
+    y positions:
+      +0.40  ← LEFT  outer white solid line
+      +0.20  ← LEFT  lane dashed centre line   (yellow)
+       0.00  ← SHARED centre white solid line
+      -0.20  ← RIGHT lane dashed centre line   (yellow)
+      -0.40  ← RIGHT outer white solid line
+
+    Lane widths = 0.40 m each  (matches project spec)
+    ════════════════════════════════════════════════════════════════════ -->
+
+    <!-- ── 1. LEFT outer white solid line  y=+0.40 ──────────────────── -->
+    <model name="line_left_outer">
+      <static>true</static>
+      <pose>5 0.40 0.001 0 0 0</pose>
+      <link name="l"><visual name="v">
+        <geometry><box><size>11 0.05 0.002</size></box></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+      </visual></link>
+    </model>
+
+    <!-- ── 2. SHARED centre white solid line  y=0.00 ─────────────────── -->
+    <model name="line_centre_solid">
+      <static>true</static>
+      <pose>5 0.0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v">
+        <geometry><box><size>11 0.05 0.002</size></box></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+      </visual></link>
+    </model>
+
+    <!-- ── 3. RIGHT outer white solid line  y=-0.40 ─────────────────── -->
+    <model name="line_right_outer">
+      <static>true</static>
+      <pose>5 -0.40 0.001 0 0 0</pose>
+      <link name="l"><visual name="v">
+        <geometry><box><size>11 0.05 0.002</size></box></geometry>
+        <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+      </visual></link>
+    </model>
+
+    <!-- ════════════════════════════════════════════════════════════════
+    OBSTACLES
+      Obstacle 1 – RIGHT lane centre (y=-0.20) at x=4 m
+      Obstacle 2 – LEFT  lane centre (y=+0.20) at x=8 m
+    ════════════════════════════════════════════════════════════════════ -->
+    <model name="obstacle_1">
+      <static>true</static>
+      <pose>4.0 -0.20 0.10 0 0 0</pose>
+      <link name="link">
+        <collision name="col">
+          <geometry><box><size>0.20 0.30 0.20</size></box></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><box><size>0.20 0.30 0.20</size></box></geometry>
+          <material>
+            <ambient>1 0.2 0.2 1</ambient>
+            <diffuse>1 0.2 0.2 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="obstacle_2">
+      <static>true</static>
+      <pose>8.0 0.20 0.10 0 0 0</pose>
+      <link name="link">
+        <collision name="col">
+          <geometry><box><size>0.20 0.30 0.20</size></box></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><box><size>0.20 0.30 0.20</size></box></geometry>
+          <material>
+            <ambient>1 0.2 0.2 1</ambient>
+            <diffuse>1 0.2 0.2 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Start / finish markers -->
+    <model name="start_marker">
+      <static>true</static><pose>0 0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v">
+        <geometry><box><size>0.05 0.85 0.002</size></box></geometry>
+        <material><ambient>0 1 0 1</ambient><diffuse>0 1 0 1</diffuse></material>
+      </visual></link>
+    </model>
+
+    <model name="finish_marker">
+      <static>true</static><pose>10 0 0.001 0 0 0</pose>
+      <link name="l"><visual name="v">
+        <geometry><box><size>0.05 0.85 0.002</size></box></geometry>
+        <material><ambient>1 0 0 1</ambient><diffuse>1 0 0 1</diffuse></material>
+      </visual></link>
+    </model>
+
+  </world>
+</sdf>

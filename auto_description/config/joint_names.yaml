@@ -1,0 +1,22 @@
+# Joint names for the AMR robot
+# Used by joint_state_publisher to know which joints to publish
+
+joint_state_publisher:
+  ros__parameters:
+    source_list: []          # empty = publish zeros for all joints
+    rate: 50                 # Hz
+
+    joints:
+      # Drive wheels (continuous – spin freely)
+      - left_wheel_joint
+      - right_wheel_joint
+
+      # Fixed joints (no motion – listed for TF completeness)
+      - base_joint
+      - caster_wheel_joint
+      - imu_joint
+      - camera_joint
+      - camera_optical_joint
+      - ultrasonic_front_center_joint
+      - ultrasonic_front_left_joint
+      - ultrasonic_front_right_joint
